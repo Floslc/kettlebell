@@ -1,0 +1,5 @@
+.agents/
+.claude/
+skills-lock.json
+.gstack/
+.DS_Store
