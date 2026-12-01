@@ -16,7 +16,9 @@ import {
 import { clock, FEEL, iso, weekStart } from '@/engine/util';
 import { accentOf, sessionLine, sessionName } from '@/engine/naming';
 import { commit, currentSession, getS, setUI, started, toast, useApp } from '@/store';
-import { startRest, startTimer, stopTimer, setWorkSet } from '@/timer';
+import { startRest, startTimer, stopTimer } from '@/timer';
+import { runChrono } from '@/chrono-run';
+import { applyChrono } from '@/engine/chrono';
 import { keepAwake, signal } from '@/feedback';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
@@ -153,8 +155,7 @@ function WarmupCarousel({ items, onDone }: { items: any[]; onDone: () => void })
   const done = () => { commit(() => { it.done = true; }); advance(); };
   const launch = () => {
     if (!timed) return;
-    startTimer(Array.from({ length: timed.sets }, (_, k) => ({ label: `${it.name}${timed.sets > 1 ? ` · ${k + 1}/${timed.sets}` : ''}`, secs: timed.secs, kind: 'work' as const })), { onDone: done });
-    setWorkSet(done);
+    runChrono({ name: it.name, secs: timed.secs, sets: timed.sets, onComplete: done, onStop: h => { if (h) done(); } });
   };
   return (
     <div className="flex flex-1 flex-col">
@@ -236,7 +237,7 @@ function UnitCard({ u, past, onValidate, onBackToCurrent }: { u: Unit; past: boo
         <div className="flex-1" />
         {past ? action('Fait') : (
           <BottomAction>
-            <BigButton tone="pri" size="hero" onClick={timed ? () => { const finish = () => onValidate(); startTimer(Array.from({ length: timed.sets }, (_, k) => ({ label: `${it.name}${timed.sets > 1 ? ` · ${k + 1}/${timed.sets}` : ''}`, secs: timed.secs, kind: 'work' as const })), { onDone: finish }); setWorkSet(finish); } : onValidate}>{timed ? `Lancer ${timed.text}` : 'Fait'}</BigButton>
+            <BigButton tone="pri" size="hero" onClick={timed ? () => runChrono({ name: it.name, secs: timed.secs, sets: timed.sets, onComplete: () => onValidate(), onStop: h => { if (h) onValidate(); } }) : onValidate}>{timed ? `Lancer ${timed.text}` : 'Fait'}</BigButton>
           </BottomAction>
         )}
       </div>
@@ -261,12 +262,18 @@ function UnitCard({ u, past, onValidate, onBackToCurrent }: { u: Unit; past: boo
     );
   }
   const s = it.sets[u.i!], time = it.kind === 'time';
-  const change = (dlt: number) => commit(() => { s.v = Math.max(0, s.v + (time ? 5 : 1) * dlt); });
+  const change = (dlt: number) => commit(() => { s.v = Math.max(time ? 5 : 0, s.v + (time ? 5 : 1) * dlt); });
+  const shown = time ? (
+    <span className="inline-flex items-baseline">{num(s.v, s.v < s.t)}<span className="condensed ml-1 text-[clamp(44px,14vw,64px)] font-extrabold text-muted-foreground">s</span></span>
+  ) : num(s.v, s.v < s.t);
+  const sub = time
+    ? (past && s.held ? `tenu : gauche ${s.held.G} s, droit ${s.held.D} s` : rx.perSide ? 'par côté, gauche puis droit' : 'durée cible')
+    : `reps${rx.perSide ? ' par côté' : ''}`;
   return (
     <div className="flex flex-1 flex-col">
       {head(`Série ${u.i! + 1}/${it.sets.length}`)}
-      {big(<Stepper onMinus={() => change(-1)} onPlus={() => change(1)}>{num(s.v, s.v < s.t)}</Stepper>, `${time ? 'secondes' : 'reps'}${rx.perSide ? ' par côté' : ''}`)}
-      {action(time ? 'Lancer' : 'Valider')}
+      {big(<Stepper onMinus={() => change(-1)} onPlus={() => change(1)}>{shown}</Stepper>, sub)}
+      {action(time ? `Lancer ${s.v} s` : 'Valider')}
     </div>
   );
 }
@@ -293,12 +300,12 @@ function Focus() {
     if (it.kind === 'simple') { commit(() => { it.done = true; }); return; }
     if (it.kind === 'test') { setUI({ test: { id: it.test, k: it.key } }); return; }
     if (it.kind === 'time') {
-      const s = it.sets[u.i!], secs = s.v;
-      const finish = () => { commit(() => { s.d = true; }); if (rx.rest > 0 && focusUnit(getS().draft)) startRest(rx.rest, nextLabel); };
-      startTimer(rx.perSide
-        ? [{ label: `${it.name} · côté gauche`, secs, kind: 'work' }, { label: `${it.name} · côté droit`, secs, kind: 'work' }]
-        : [{ label: it.name, secs, kind: 'work' }], { onDone: finish });
-      setWorkSet(finish);
+      const s = it.sets[u.i!];
+      const record = (h: any) => {
+        commit(() => { applyChrono(s, h, !!rx.perSide); });
+        if (rx.rest > 0 && focusUnit(getS().draft)) startRest(rx.rest, nextLabel);
+      };
+      runChrono({ name: it.name, secs: s.v, perSide: !!rx.perSide, onComplete: record, onStop: h => { if (h) record(h); } });
       return;
     }
     if (it.kind === 'emom') {

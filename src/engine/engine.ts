@@ -358,7 +358,7 @@ export function doneText(it: Item) {
   if (it.kind === 'ladder') return `${it.sets.filter((s: any) => s.rungs.every((r: any) => r.d)).length} / ${it.sets.length} échelles`;
   if (it.kind === 'emom') return `${it.sets.filter((s: any) => s.d).length} / ${it.sets.length} min`;
   const d = it.sets.filter((s: any) => s.d);
-  return d.length ? d.map((s: any) => s.v + (it.kind === 'time' ? ' s' : '')).join(' · ') : 'non fait';
+  return d.length ? d.map((s: any) => (it.kind === 'time' && s.held ? `G ${s.held.G} s / D ${s.held.D} s` : s.v + (it.kind === 'time' ? ' s' : ''))).join(' · ') : 'non fait';
 }
 export function bestOf(S: State, id: string) {
   const t = P.tests[id], recs = S.tests.filter(r => r.testId === id);

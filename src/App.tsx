@@ -3,7 +3,6 @@ import { useRef } from 'react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { House, Library as LibraryIcon, Settings2, Timer } from 'lucide-react';
 import { setUI, started, useApp, type Tab } from '@/store';
-import { stopTimer } from '@/timer';
 import { Tabs, TabsItem } from '@/components/ui/tabs';
 import { ShapeProvider } from '@/lib/shape-context';
 import { Toasts } from '@/components/app/kit';
@@ -56,7 +55,7 @@ export default function App() {
             </ShapeProvider>
           </nav>
         )}
-        <TimerOverlay onStop={k => { if (k === 'emom') stopTimer(); }} />
+        <TimerOverlay />
         <ExerciseSheet />
         <TestRunner />
         <Toasts />

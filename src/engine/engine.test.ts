@@ -110,3 +110,55 @@ describe('parité avec la version vanilla', () => {
     expect(unitSeq(d).some(u => u.it === suit)).toBe(false);
   });
 });
+
+import { chronoPlan, heldFrom, applyChrono } from './chrono';
+import { itemComplete } from './engine';
+
+describe('chrono des exercices en durée', () => {
+  const sidePlankSet = () => ({ t: 15, v: 15, d: false } as any);
+
+  it('enchaîne décompte, côté gauche, « Change de côté » (5 s), côté droit', () => {
+    const plan = chronoPlan({ name: 'Planche latérale', secs: 15, perSide: true });
+    expect(plan.map(p => `${p.kind}:${p.secs}${p.side || ''}`)).toEqual(['prep:3', 'work:15G', 'switch:5', 'work:15D']);
+    expect(plan[2].label).toBe('Change de côté');
+  });
+
+  it('série complète : les deux côtés tenus, série validée', () => {
+    const plan = chronoPlan({ name: 'Planche latérale', secs: 15, perSide: true });
+    const s = applyChrono(sidePlankSet(), heldFrom(plan, plan.length, 0), true);
+    expect(s).toMatchObject({ d: true, v: 15, held: { G: 15, D: 15 } });
+    expect(itemComplete({ kind: 'time', sets: [s] })).toBe(true);
+  });
+
+  it('pas validée tant que le côté droit n’est pas fait', () => {
+    const plan = chronoPlan({ name: 'Planche latérale', secs: 15, perSide: true });
+    const h = heldFrom(plan, 2, 1); // pendant « Change de côté »
+    expect(h).toEqual({ G: 15, D: 0 });
+    expect(applyChrono(sidePlankSet(), h, true).v).toBe(0);
+  });
+
+  it('arrêt anticipé côté droit : durée tenue enregistrée, série incomplète', () => {
+    const plan = chronoPlan({ name: 'Planche latérale', secs: 15, perSide: true });
+    const s = applyChrono(sidePlankSet(), heldFrom(plan, 3, 9.7), true);
+    expect(s).toMatchObject({ d: true, v: 9, held: { G: 15, D: 9 } });
+    expect(itemComplete({ kind: 'time', sets: [s] })).toBe(false);
+  });
+
+  it('arrêt anticipé sans côtés : 12 s sur 20', () => {
+    const plan = chronoPlan({ name: 'Suitcase', secs: 20 });
+    const s = applyChrono({ t: 20, v: 20, d: false }, heldFrom(plan, 1, 12.4), false);
+    expect(s).toMatchObject({ d: true, v: 12 });
+    expect(itemComplete({ kind: 'time', sets: [s] })).toBe(false);
+  });
+
+  it('progression : une série arrêtée tôt garde le niveau (série incomplète)', () => {
+    const S = defaultState();
+    S.draft = completeAll(buildSession(S, 'A', 1)); S.draft.startedAt = 1;
+    const plank = allItems(S.draft).find((it: any) => it.ex === 'sideplank');
+    const plan = chronoPlan({ name: plank.name, secs: plank.sets[0].t, perSide: true });
+    applyChrono(plank.sets[1], heldFrom(plan, 3, 6), true);
+    const r = saveSession(S, { minutes: 30, feel: 4, pain: {}, note: '' }, '2026-12-01');
+    expect(r.changes.find(c => c.name === 'Planche latérale')).toMatchObject({ kind: 'hold', text: 'Séries incomplètes : même niveau.' });
+    expect(r.changes.find(c => c.name === 'Deadlift')?.kind).toBe('ok');
+  });
+});
