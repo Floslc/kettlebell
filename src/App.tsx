@@ -1,5 +1,5 @@
 // Coquille de l'app : écran courant avec transition, barre du bas (Tabs Fluid Functionalism), panneaux.
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
 import { House, Library as LibraryIcon, Settings2, Timer } from 'lucide-react';
 import { setUI, started, useApp, type Tab } from '@/store';
@@ -32,6 +32,15 @@ export default function App() {
   const dir = idx >= prev.current ? 1 : -1;
   prev.current = idx;
   const Screen = SCREENS[ui.tab];
+  // Démarrage à froid : l'écran courant est monté à la révélation de l'écran de lancement,
+  // pour que l'accueil apparaisse en cascade au lieu de s'animer caché dessous.
+  const [revealed, setRevealed] = useState(() => !(window as unknown as { __splashActive?: boolean }).__splashActive);
+  useEffect(() => {
+    if (revealed) return;
+    const f = () => setRevealed(true);
+    window.addEventListener('kb:reveal', f);
+    return () => window.removeEventListener('kb:reveal', f);
+  }, [revealed]);
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup>
@@ -40,7 +49,7 @@ export default function App() {
             <motion.div key={focus ? 'session' : ui.tab} custom={focus ? 1 : dir}
               variants={{ enter: (d: number) => ({ opacity: 0, x: 18 * d }), center: { opacity: 1, x: 0 }, exit: (d: number) => ({ opacity: 0, x: -18 * d }) }}
               initial="enter" animate="center" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
-              {focus ? <Session /> : <Screen />}
+              {!revealed ? null : focus ? <Session /> : <Screen />}
             </motion.div>
           </AnimatePresence>
         </main>

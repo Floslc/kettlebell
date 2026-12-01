@@ -25,26 +25,55 @@
     <link rel="apple-touch-startup-image" href="splash/iphone-440x956@3x.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <link rel="apple-touch-startup-image" href="splash/iphone-420x912@3x.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
     <style>
-      /* Écran de lancement : affiché dès la première peinture, retiré dès que l'app est prête (1 s maximum). */
-      #splash { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; transition: opacity .22s ease-out, transform .22s ease-out; }
-      #splash.out { opacity: 0; transform: scale(1.03); pointer-events: none; }
-      #splash .mark { display: grid; justify-items: center; gap: 22px; transform: translateY(-4vh); }
+      /* Écran de lancement (code maison, CSS seul) : bordure lumineuse animée, kettlebell, anneau, mot Archivo.
+         Démarrage à froid uniquement, environ 1,6 s, un tap le passe. Figé si « Réduire les animations ». */
+      @property --kb-a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+      #splash { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; overflow: hidden; transition: background-color .32s ease-out; }
+      #splash .grain { position: absolute; inset: 0; opacity: .07; pointer-events: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"); }
+      /* Halo : lueur intérieure qui pulse (opacité seulement : peu coûteux) */
+      #splash .halo { position: absolute; inset: 6px; border-radius: 46px; pointer-events: none; opacity: 0;
+        box-shadow: inset 0 0 36px 4px rgb(214 255 61 / .22), inset 0 0 90px 10px rgb(63 90 18 / .35);
+        animation: kb-halo 1.3s ease-in-out .05s forwards; }
+      /* Bordure fine : un flux de lumière fait le tour de l'écran (dégradé conique qui tourne, masqué en cadre) */
+      #splash .frame { position: absolute; inset: 6px; border-radius: 46px; padding: 2px; pointer-events: none; opacity: 0;
+        background: conic-gradient(from var(--kb-a), #2c4209 0deg, #3f5a12 50deg, #9fc22a 85deg, #d6ff3d 105deg, #fbffe6 125deg, #d6ff3d 145deg, #9fc22a 165deg, #3f5a12 210deg, #1f3006 290deg, #2c4209 360deg);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+        mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+        animation: kb-frame-in .25s ease-out forwards, kb-flow 1.6s cubic-bezier(.45,.05,.4,1) forwards; }
+      /* Lueur de la bordure : copie floutée du flux lumineux (uniquement pendant ces 1,6 s) */
+      #splash .frame.glow { inset: 2px; border-radius: 50px; padding: 7px; filter: blur(9px); }
+      #splash .mark { position: relative; display: grid; justify-items: center; gap: 22px; transform: translateY(-4vh); }
       #splash svg { width: 168px; height: 168px; overflow: visible; }
-      #splash .kb { transform-origin: 84px 84px; animation: kb-in .26s cubic-bezier(.2,.9,.3,1.2) both; }
-      #splash .ring { stroke-dasharray: 553; stroke-dashoffset: 553; animation: ring-in .65s cubic-bezier(.33,1,.68,1) .06s forwards; transform-origin: 84px 84px; transform: rotate(-90deg); }
-      #splash .word { font: 800 30px/1 "Archivo Variable", Archivo, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; color: #f5f5f7; animation: word-in .22s ease-out .12s both; }
-      @keyframes kb-in { from { transform: scale(.92); } to { transform: scale(1); } }
-      @keyframes ring-in { to { stroke-dashoffset: 0; } }
-      @keyframes word-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      #splash .kb { transform-origin: 84px 84px; animation: kb-in .32s cubic-bezier(.2,.9,.3,1.2) both; }
+      #splash .ring { stroke-dasharray: 553; stroke-dashoffset: 553; animation: kb-ring .8s cubic-bezier(.33,1,.68,1) .12s forwards; transform-origin: 84px 84px; transform: rotate(-90deg); }
+      #splash .word { font: 800 30px/1 "Archivo Variable", Archivo, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; color: #f5f5f7; animation: kb-word .3s ease-out .5s both; }
+      #splash .skip { position: absolute; bottom: calc(env(safe-area-inset-bottom) + 28px); font: 600 13px/1 -apple-system, sans-serif; color: rgb(245 245 247 / .45); animation: kb-word .3s ease-out .6s both; }
+      /* Révélation : la bordure s'ouvre et s'efface, le fond devient transparent sur l'accueil */
+      #splash.out { background-color: transparent; pointer-events: none; }
+      #splash.out .frame, #splash.out .halo { transition: transform .32s cubic-bezier(.3,0,.2,1), opacity .32s ease-out; transform: scale(1.09); opacity: 0; animation-play-state: paused; }
+      #splash.out .mark, #splash.out .skip, #splash.out .grain { transition: transform .28s ease-in, opacity .24s ease-in; transform: translateY(-4vh) scale(.94); opacity: 0; }
+      #splash.out .skip, #splash.out .grain { transform: none; }
+      @keyframes kb-frame-in { to { opacity: 1; } }
+      @keyframes kb-flow { from { --kb-a: -40deg; } to { --kb-a: 500deg; } }
+      @keyframes kb-halo { 0% { opacity: 0; } 30% { opacity: 1; } 55% { opacity: .45; } 80% { opacity: 1; } 100% { opacity: .7; } }
+      @keyframes kb-in { from { transform: scale(.9); } to { transform: scale(1); } }
+      @keyframes kb-ring { to { stroke-dashoffset: 0; } }
+      @keyframes kb-word { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
       @media (prefers-reduced-motion: reduce) {
-        #splash, #splash .kb, #splash .ring, #splash .word { animation: none; transition: none; }
+        #splash *, #splash { animation: none !important; transition: none !important; }
+        #splash .frame, #splash .halo { opacity: 1; }
         #splash .ring { stroke-dashoffset: 0; }
       }
     </style>
   </head>
   <body style="background:#000">
-    <div id="splash" aria-hidden="true">
-      <div class="mark">
+    <div id="splash" role="presentation">
+      <div class="grain"></div>
+      <div class="halo"></div>
+      <div class="frame glow"></div>
+      <div class="frame"></div>
+      <div class="mark" aria-hidden="true">
         <svg viewBox="0 0 168 168">
           <circle cx="84" cy="84" r="78" fill="none" stroke="rgb(214 255 61 / .16)" stroke-width="9" />
           <circle class="ring" cx="84" cy="84" r="78" fill="none" stroke="#d6ff3d" stroke-width="9" stroke-linecap="round" pathLength="553" />
@@ -56,23 +85,32 @@
         </svg>
         <span class="word">Kettlebell</span>
       </div>
+      <span class="skip" aria-hidden="true">Touche pour passer</span>
     </div>
     <script>
-      // Démarrage à froid uniquement (revenir sur l'app déjà ouverte ne recharge pas la page).
-      // Retiré dès que l'app a peint son premier écran, et au plus tard 1 s après le début du chargement.
+      // Écran de lancement : uniquement au démarrage à froid (revenir sur l'app ouverte ne recharge pas la page).
+      // L'app se charge dessous pendant l'animation ; révélation vers 1,3 s (fin vers 1,6 s), ou dès un tap.
+      // Avec « Réduire les animations » : écran figé, retiré dès que l'app est prête.
       (function () {
-        var done = false;
+        var el = document.getElementById('splash');
+        var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var appReady = false, minDone = false, revealed = false;
+        window.__splashActive = true;
         window.__splashShownAt = performance.now();
-        window.__hideSplash = function () {
-          if (done) return; done = true;
-          var el = document.getElementById('splash'); if (!el) return;
+        function reveal() {
+          if (revealed) return; revealed = true;
+          window.__splashActive = false;
           window.__splashHiddenAt = performance.now();
-          var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.dispatchEvent(new Event('kb:reveal'));
           if (reduce) { el.remove(); return; }
           el.classList.add('out');
-          setTimeout(function () { el.remove(); }, 240);
-        };
-        setTimeout(window.__hideSplash, Math.max(0, 1000 - performance.now()));
+          setTimeout(function () { el.remove(); }, 360);
+        }
+        function maybe() { if (appReady && (minDone || reduce)) reveal(); }
+        window.__splashAppReady = function () { appReady = true; maybe(); };
+        setTimeout(function () { minDone = true; maybe(); }, Math.max(0, 1300 - performance.now()));
+        setTimeout(reveal, Math.max(0, 4000 - performance.now())); // filet de sécurité si l'app tarde
+        el.addEventListener('pointerdown', function () { minDone = true; appReady ? reveal() : maybe(); window.__splashSkipped = true; });
       })();
     </script>
     <div id="root"></div>
