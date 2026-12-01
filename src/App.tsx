@@ -5,6 +5,7 @@ import { House, Library as LibraryIcon, Settings2, Timer } from 'lucide-react';
 import { setUI, started, useApp, type Tab } from '@/store';
 import { stopTimer } from '@/timer';
 import { Tabs, TabsItem } from '@/components/ui/tabs';
+import { ShapeProvider } from '@/lib/shape-context';
 import { Toasts } from '@/components/app/kit';
 import { TimerOverlay } from '@/components/app/TimerOverlay';
 import { ExerciseSheet } from '@/components/app/ExerciseSheet';
@@ -35,7 +36,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup>
-        <main className={`mx-auto max-w-[640px] px-4 safe-top ${focus ? 'pb-[calc(env(safe-area-inset-bottom)+136px)]' : 'pb-[calc(env(safe-area-inset-bottom)+96px)]'}`}>
+        <main className={`mx-auto max-w-[640px] px-4 safe-top ${focus ? 'pb-[calc(env(safe-area-inset-bottom)+136px)]' : 'pb-[calc(env(safe-area-inset-bottom)+104px)]'}`}>
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>
             <motion.div key={focus ? 'session' : ui.tab} custom={focus ? 1 : dir}
               variants={{ enter: (d: number) => ({ opacity: 0, x: 18 * d }), center: { opacity: 1, x: 0 }, exit: (d: number) => ({ opacity: 0, x: -18 * d }) }}
@@ -45,11 +46,14 @@ export default function App() {
           </AnimatePresence>
         </main>
         {!focus && (
-          <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md" aria-label="Navigation">
+          /* Barre d'onglets flottante : pilule translucide, onglet actif en pastille */
+          <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-[calc(env(safe-area-inset-bottom)+10px)]" aria-label="Navigation">
+            <ShapeProvider defaultShape="pill">
             <Tabs selectedIndex={idx} onSelect={i => { setUI({ tab: TABS[i].id, summary: ui.tab === TABS[i].id ? ui.summary : null }); window.scrollTo(0, 0); }}
-              className="mx-auto grid h-[68px] max-w-[640px] grid-cols-4 px-1.5 py-1.5">
-              {TABS.map((t, i) => <TabsItem key={t.id} index={i} label={t.label} icon={t.icon} className="h-14 flex-col justify-center gap-1 rounded-xl px-0 [&_span]:text-[11px] [&_span]:leading-none" />)}
+              className="pointer-events-auto grid h-[66px] w-full max-w-[400px] grid-cols-4 rounded-full bg-[rgb(30_30_33/0.72)] p-1.5 shadow-[0_10px_40px_rgb(0_0_0/0.55)] ring-1 ring-white/10 backdrop-blur-xl backdrop-saturate-150">
+              {TABS.map((t, i) => <TabsItem key={t.id} index={i} label={t.label} icon={t.icon} className="h-[54px] flex-col justify-center gap-1 rounded-full px-0 [&_span]:text-[11px] [&_span]:leading-none" />)}
             </Tabs>
+            </ShapeProvider>
           </nav>
         )}
         <TimerOverlay onStop={k => { if (k === 'emom') stopTimer(); }} />

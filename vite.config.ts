@@ -22,7 +22,7 @@ export default defineConfig({
       manifest: {
         name: 'Kettlebell', short_name: 'Kettlebell', lang: 'fr',
         start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
-        background_color: '#0B0C0E', theme_color: '#0B0C0E',
+        background_color: '#000000', theme_color: '#000000',
         icons: [
           { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
           { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
