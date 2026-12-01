@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="fr" class="dark">
+<html lang="fr" class="dark" style="background:#000">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -11,8 +11,70 @@
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="icon" href="icons/icon-192.png" />
     <title>Kettlebell</title>
+    <!-- Images de démarrage natives iOS (fond noir, kettlebell jaune-vert) : pas de flash blanc avant le chargement -->
+    <link rel="apple-touch-startup-image" href="splash/iphone-375x667@2x.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-414x736@3x.png" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-375x812@3x.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-414x896@2x.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-414x896@3x.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-390x844@3x.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-428x926@3x.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-393x852@3x.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-430x932@3x.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-402x874@3x.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-440x956@3x.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="splash/iphone-420x912@3x.png" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <style>
+      /* Écran de lancement : affiché dès la première peinture, retiré dès que l'app est prête (1 s maximum). */
+      #splash { position: fixed; inset: 0; z-index: 100; background: #000; display: grid; place-items: center; transition: opacity .22s ease-out, transform .22s ease-out; }
+      #splash.out { opacity: 0; transform: scale(1.03); pointer-events: none; }
+      #splash .mark { display: grid; justify-items: center; gap: 22px; transform: translateY(-4vh); }
+      #splash svg { width: 168px; height: 168px; overflow: visible; }
+      #splash .kb { transform-origin: 84px 84px; animation: kb-in .26s cubic-bezier(.2,.9,.3,1.2) both; }
+      #splash .ring { stroke-dasharray: 553; stroke-dashoffset: 553; animation: ring-in .65s cubic-bezier(.33,1,.68,1) .06s forwards; transform-origin: 84px 84px; transform: rotate(-90deg); }
+      #splash .word { font: 800 30px/1 "Archivo Variable", Archivo, -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; letter-spacing: -.02em; color: #f5f5f7; animation: word-in .22s ease-out .12s both; }
+      @keyframes kb-in { from { transform: scale(.92); } to { transform: scale(1); } }
+      @keyframes ring-in { to { stroke-dashoffset: 0; } }
+      @keyframes word-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        #splash, #splash .kb, #splash .ring, #splash .word { animation: none; transition: none; }
+        #splash .ring { stroke-dashoffset: 0; }
+      }
+    </style>
   </head>
-  <body>
+  <body style="background:#000">
+    <div id="splash" aria-hidden="true">
+      <div class="mark">
+        <svg viewBox="0 0 168 168">
+          <circle cx="84" cy="84" r="78" fill="none" stroke="rgb(214 255 61 / .16)" stroke-width="9" />
+          <circle class="ring" cx="84" cy="84" r="78" fill="none" stroke="#d6ff3d" stroke-width="9" stroke-linecap="round" pathLength="553" />
+          <g class="kb" fill="#d6ff3d">
+            <path d="M65 74 C60 42 108 42 103 74" fill="none" stroke="#d6ff3d" stroke-width="11" stroke-linecap="round" />
+            <circle cx="84" cy="96" r="30" />
+            <rect x="60" y="126" width="48" height="8" rx="4" />
+          </g>
+        </svg>
+        <span class="word">Kettlebell</span>
+      </div>
+    </div>
+    <script>
+      // Démarrage à froid uniquement (revenir sur l'app déjà ouverte ne recharge pas la page).
+      // Retiré dès que l'app a peint son premier écran, et au plus tard 1 s après le début du chargement.
+      (function () {
+        var done = false;
+        window.__splashShownAt = performance.now();
+        window.__hideSplash = function () {
+          if (done) return; done = true;
+          var el = document.getElementById('splash'); if (!el) return;
+          window.__splashHiddenAt = performance.now();
+          var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+          if (reduce) { el.remove(); return; }
+          el.classList.add('out');
+          setTimeout(function () { el.remove(); }, 240);
+        };
+        setTimeout(window.__hideSplash, Math.max(0, 1000 - performance.now()));
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

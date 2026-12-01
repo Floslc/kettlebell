@@ -18,7 +18,7 @@ export default defineConfig({
       filename: 'sw.ts', // publié sous le même nom qu'avant (sw.js) : l'iPhone bascule tout seul
       registerType: 'autoUpdate',
       injectRegister: false,
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'], maximumFileSizeToCacheInBytes: 3_000_000 },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'], globIgnores: ['splash/**'], maximumFileSizeToCacheInBytes: 3_000_000 },
       manifest: {
         name: 'Kettlebell', short_name: 'Kettlebell', lang: 'fr',
         start_url: './', scope: './', display: 'standalone', orientation: 'portrait',
