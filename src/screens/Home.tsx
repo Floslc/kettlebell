@@ -88,7 +88,7 @@ function WeeksCard() {
                     initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: i * 0.04 + k * 0.03, type: 'spring', stiffness: 400, damping: 28 }} style={{ originY: 1 }} />
                 ))}
               </div>
-              <span className="text-center text-[10px] text-muted-foreground">{shortDate(w)}</span>
+              <span className="text-center text-[11px] text-muted-foreground">{shortDate(w)}</span>
             </div>
           );
         })}
@@ -104,7 +104,7 @@ function DayCell({ k, n, byDate, sel, onPick }: { k: string; n: number; byDate: 
   return (
     <button onClick={() => onPick(k)} aria-pressed={sel === k} aria-label={`${longDate(k)}${ss.length ? `, ${ss.length} séance${ss.length > 1 ? 's' : ''}` : ''}`}
       className={`num flex aspect-square flex-col items-center justify-center rounded-[10px] text-[15px] font-semibold leading-tight ${has ? 'bg-accent text-ink' : ss.length ? 'bg-s1 ring-2 ring-inset ring-accent' : 'bg-s1'} ${k === iso() ? 'outline-2 outline-offset-1 outline-foreground' : ''} ${sel === k ? 'outline-2 outline-offset-1 outline-warn' : ''}`}>
-      {n}{ss.length > 0 && <small className="text-[10px] font-extrabold">{ss.map(s => s.letter).join('')}</small>}
+      {n}{ss.length > 0 && <small className="text-[11px] font-extrabold">{ss.map(s => s.letter).join('')}</small>}
     </button>
   );
 }
@@ -170,10 +170,10 @@ function VolumeChart() {
       <div className="grid h-40 grid-cols-8 items-end gap-2">
         {vols.map((v, i) => (
           <div key={i} className="flex h-full flex-col justify-end gap-1">
-            {v > 0 && <span className="num text-center text-[10px] text-muted-foreground">{v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')}k` : Math.round(v)}</span>}
+            {v > 0 && <span className="num text-center text-[11px] text-muted-foreground">{v >= 1000 ? `${(v / 1000).toFixed(1).replace('.', ',')}k` : Math.round(v)}</span>}
             <motion.div className={`rounded-[3px] ${i === 7 ? 'bg-accent' : 'bg-s3'}`} style={{ height: `${(v / vmax) * 100}%`, originY: 1 }}
               initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} transition={{ delay: i * 0.03, type: 'spring', stiffness: 260, damping: 30 }} />
-            <span className="text-center text-[10px] text-muted-foreground">{shortDate(weeks[i])}</span>
+            <span className="text-center text-[11px] text-muted-foreground">{shortDate(weeks[i])}</span>
           </div>
         ))}
       </div>

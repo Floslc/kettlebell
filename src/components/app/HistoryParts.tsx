@@ -18,8 +18,8 @@ export function LineChart({ labels, series, target, fmt = (v: number) => String(
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 block w-full" role="img">
       <line x1={L} y1={H - B} x2={W - R} y2={H - B} stroke="var(--edge)" />
-      <text x={L - 6} y={y(dataMax) + 4} textAnchor="end" className="fill-muted-foreground text-[10px]">{fmt(dataMax)}</text>
-      {target ? <><line x1={L} x2={W - R} y1={y(target)} y2={y(target)} stroke="var(--warn)" strokeWidth={1.5} strokeDasharray="5 4" /><text x={W - R} y={y(target) - 6} textAnchor="end" className="fill-warn text-[10px]">objectif {fmt(target)}</text></> : null}
+      <text x={L - 6} y={y(dataMax) + 4} textAnchor="end" className="fill-muted-foreground text-[11px]">{fmt(dataMax)}</text>
+      {target ? <><line x1={L} x2={W - R} y1={y(target)} y2={y(target)} stroke="var(--warn)" strokeWidth={1.5} strokeDasharray="5 4" /><text x={W - R} y={y(target) - 6} textAnchor="end" className="fill-warn text-[11px]">objectif {fmt(target)}</text></> : null}
       {series.map((s, k) => {
         const pts = s.vals.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean) as number[][];
         return (
@@ -29,8 +29,8 @@ export function LineChart({ labels, series, target, fmt = (v: number) => String(
           </g>
         );
       })}
-      <text x={x(0)} y={H - 6} textAnchor={n === 1 ? 'middle' : 'start'} className="fill-muted-foreground text-[10px]">{labels[0]}</text>
-      {n > 1 && <text x={x(n - 1)} y={H - 6} textAnchor="end" className="fill-muted-foreground text-[10px]">{labels[n - 1]}</text>}
+      <text x={x(0)} y={H - 6} textAnchor={n === 1 ? 'middle' : 'start'} className="fill-muted-foreground text-[11px]">{labels[0]}</text>
+      {n > 1 && <text x={x(n - 1)} y={H - 6} textAnchor="end" className="fill-muted-foreground text-[11px]">{labels[n - 1]}</text>}
     </svg>
   );
 }
