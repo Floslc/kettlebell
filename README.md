@@ -20,3 +20,9 @@ Puis ouvrir http://localhost:8765 (le service worker fonctionne sur localhost).
 
 Tout est dans `program.js` (exercices, niveaux, séances, règles, tests).
 Après une modification déployée, incrémente `CACHE` dans `sw.js` (`kb-v2`...) puis ouvre l'app deux fois.
+
+## Crédits
+
+Exercise data by [RepDB](https://repdb.co) (repdb.co).
+Les images de `img/exercises/repdb/` sont © RepDB, sous licence RepDB Free Tier : usage dans cette application uniquement, non redistribuables (voir `img/exercises/repdb/NOTICE.md`).
+Les schémas de `img/exercises/diagrams/` sont des dessins géométriques originaux.

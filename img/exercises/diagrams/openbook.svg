@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Open book : le bras du dessus s'ouvre de l'avant vers l'arrière autour de la colonne">
+<style>
+.arm{transform-origin:256px 318px;animation:open 4.4s cubic-bezier(.45,0,.55,1) infinite alternate}
+@keyframes open{0%,12%{transform:rotate(0deg)}88%,100%{transform:rotate(-180deg)}}
+@media (prefers-reduced-motion:reduce){.arm{animation:none;transform:rotate(-120deg)}}
+text{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-weight:700}
+</style>
+<rect width="512" height="512" fill="#1d2024"/>
+<line x1="48" y1="318" x2="464" y2="318" stroke="#3a3f47" stroke-width="4" stroke-linecap="round"/>
+<path d="M 420 318 A 164 164 0 0 0 92 318" fill="none" stroke="#9aa0a8" stroke-width="3" stroke-dasharray="10 12" stroke-linecap="round"/>
+<path d="M 78 286 L 106 286 L 92 310 Z" fill="#9aa0a8"/>
+<line x1="256" y1="318" x2="420" y2="318" stroke="#9aa0a8" stroke-width="10" stroke-linecap="round" opacity=".3"/>
+<g class="arm"><line x1="256" y1="318" x2="420" y2="318" stroke="#d6ff3d" stroke-width="12" stroke-linecap="round"/><circle cx="420" cy="318" r="17" fill="#d6ff3d"/></g>
+<circle cx="256" cy="318" r="15" fill="#f3f4f5"/>
+<text x="420" y="366" fill="#9aa0a8" font-size="24" text-anchor="middle">Départ</text>
+<text x="92" y="366" fill="#9aa0a8" font-size="24" text-anchor="middle">Ouvert</text>
+<text x="256" y="366" fill="#f3f4f5" font-size="22" text-anchor="middle">Colonne</text>
+<text x="256" y="440" fill="#f3f4f5" font-size="26" text-anchor="middle">Genoux au sol, le bassin ne bouge pas</text>
+<text x="256" y="476" fill="#9aa0a8" font-size="22" text-anchor="middle">Vue depuis la tête</text>
+</svg>

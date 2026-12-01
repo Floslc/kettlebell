@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Mobilité des poignets : cercles lents dans un sens puis dans l'autre">
+<style>
+.dot{transform-origin:256px 226px;animation:r 5s ease-in-out infinite alternate}
+@keyframes r{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.dot{animation:none}}
+text{font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;font-weight:700}
+</style>
+<rect width="512" height="512" fill="#1d2024"/>
+<circle cx="256" cy="226" r="150" fill="none" stroke="#9aa0a8" stroke-width="3" stroke-dasharray="10 12"/>
+<path d="M 392 150 L 414 178 L 382 182 Z" fill="#9aa0a8"/>
+<path d="M 120 302 L 98 274 L 130 270 Z" fill="#9aa0a8"/>
+<circle cx="256" cy="226" r="34" fill="#f3f4f5"/>
+<text x="256" y="292" fill="#9aa0a8" font-size="22" text-anchor="middle">Poignet</text>
+<g class="dot"><line x1="256" y1="226" x2="256" y2="76" stroke="#d6ff3d" stroke-width="6" stroke-linecap="round" opacity=".5"/><circle cx="256" cy="76" r="20" fill="#d6ff3d"/></g>
+<text x="256" y="440" fill="#f3f4f5" font-size="28" text-anchor="middle">Cercles lents, dans les deux sens</text>
+<text x="256" y="476" fill="#9aa0a8" font-size="22" text-anchor="middle">Insiste à droite, sans douleur</text>
+</svg>

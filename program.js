@@ -9,6 +9,8 @@
  *   { type:'ladder', ladders, top, rest }                 échelle 1-2-..-top, répétée `ladders` fois
  *   { type:'emom',   minutes, reps, note? }               `reps` au début de chaque minute
  *
+ * Exercices : repSecs (optionnel) = secondes par rep pour estimer la durée de séance (3,5 s par défaut).
+ *
  * Emplacements dans une séance (slots) :
  *   { track:'id' }             exercice qui progresse : la prescription vient de son niveau actuel
  *   { ex:'id', rx:{...} }      prescription fixe, sans progression
@@ -95,8 +97,8 @@ window.PROGRAM = {
     swing2:     { name: 'Swing à deux mains', cue: 'Les hanches poussent, pas de squat. Dos neutre, bras relâchés, KB à hauteur de poitrine max.', pain: ['dos'], loaded: true },
     swing1:     { name: 'Swing à une main', cue: 'Les hanches font le travail. Épaule rangée, ne laisse pas le buste tourner.', pain: ['dos', 'poignet'], loaded: true },
     press:      { name: 'Press', cue: 'Poignet droit, avant-bras vertical. Fessiers et abdos serrés, pas de cambrure.', pain: ['dos', 'poignet'], loaded: true },
-    getup:      { name: 'Turkish get-up à vide', cue: 'Regarde le poing, bras verrouillé à la verticale. Chaque étape lente, sans élan.' },
-    getup_load: { name: 'Turkish get-up chargé', cue: 'Bras verrouillé, poignet droit, regard sur le KB. Si le bras tremble, pose et reprends à vide.', pain: ['dos', 'poignet'], loaded: true },
+    getup:      { repSecs: 45, name: 'Turkish get-up à vide', cue: 'Regarde le poing, bras verrouillé à la verticale. Chaque étape lente, sans élan.' },
+    getup_load: { repSecs: 50, name: 'Turkish get-up chargé', cue: 'Bras verrouillé, poignet droit, regard sur le KB. Si le bras tremble, pose et reprends à vide.', pain: ['dos', 'poignet'], loaded: true },
     deadbug:    { name: 'Dead bug', cue: 'Bas du dos plaqué au sol. Tends bras et jambe opposés lentement, en expirant.' },
     sideplank:  { name: 'Planche latérale', cue: 'Coude sous l’épaule, corps aligné, hanches hautes. Respire calmement.' },
     suitcase:   { name: 'Suitcase carry', cue: 'KB d’une main, épaules à niveau. Ne penche pas, marche lentement, gainage tenu.', pain: ['poignet'], loaded: true },
