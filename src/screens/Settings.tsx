@@ -69,6 +69,11 @@ export function Settings() {
         <p className="mt-1 text-[14px] text-muted-foreground">Sur iPhone, le bouton silencieux coupe aussi le son, et Safari ne permet pas la vibration : un flash visuel la remplace.</p>
       </div>
 
+      <div className="my-5 rounded-2xl bg-s1 px-4 py-3">
+        <Switch label="Fond animé" checked={st.animatedBg !== false} onToggle={() => commit(S => { S.settings.animatedBg = S.settings.animatedBg === false; })} className="min-h-12 w-full justify-between text-[17px]" />
+        <p className="mt-1 text-[14px] text-muted-foreground">Les vagues en haut de l’accueil et du récap. Coupe-les si l’iPhone chauffe : un dégradé fixe les remplace.</p>
+      </div>
+
       <SectionTitle>Niveaux actuels</SectionTitle>
       {Object.keys(P.tracks).map(id => {
         const tr = P.tracks[id], ts = TS(S, id), lv = Math.min(ts.level, tr.levels.length - 1);
@@ -103,7 +108,7 @@ export function Settings() {
       <div className="grid gap-2 text-[14px] text-muted-foreground">
         <p>Illustrations et données d’exercices : Exercise data by <a className="text-accent underline underline-offset-3" href="https://repdb.co" target="_blank" rel="noopener">RepDB (repdb.co)</a>. Images © RepDB, licence Free Tier, utilisées dans l’app uniquement.</p>
         <p>Schémas open book, respiration et poignets : dessins originaux de l’app.</p>
-        <p>Composants : Fluid Functionalism (MIT), Magic UI (MIT), shadcn/ui (MIT), Radix UI (MIT), Motion (MIT), canvas-confetti (ISC), Lucide (ISC), class-variance-authority (Apache 2.0). Police Archivo (SIL OFL 1.1). Détail dans le README.</p>
+        <p>Composants : Fluid Functionalism (MIT), Magic UI (MIT), React Bits Depth Carousel et Gradient Waves (MIT + Commons Clause), shadcn/ui (MIT), Radix UI (MIT), Motion (MIT), GSAP (licence standard gratuite), canvas-confetti (ISC), Lucide (ISC), class-variance-authority (Apache 2.0). Police Archivo (SIL OFL 1.1). Détail dans le README.</p>
       </div>
 
       <SectionTitle>Remise à zéro</SectionTitle>

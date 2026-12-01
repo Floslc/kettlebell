@@ -19,6 +19,7 @@ import { BigButton, SPRING, SectionTitle } from '@/components/app/kit';
 import { BigValue, Card, CardHead, KettlebellIcon, MiniBars, Period, Ring, Sheet, Sparkline } from '@/components/app/cards';
 import { SessionCard } from '@/components/app/HistoryParts';
 import { CalendarBlock, VolumeChart, WeeksCard } from './HomeDetails';
+import { Ambient } from '@/components/app/Ambient';
 import { Notices, SessionPlan } from './Session';
 
 type Detail = null | 'weeks' | 'volume' | 'sessions' | 'program';
@@ -78,7 +79,9 @@ export function Home() {
   const total = mainSessions(S).length;
 
   return (
-    <div className="pb-6">
+    <div className="relative pb-6">
+      <Ambient height={440} />
+      <div className="relative z-10">
       <header className="mb-4">
         <p className="text-[15px] font-bold text-accent capitalize">{DAYS[now.getDay()]}</p>
         <h1 className="text-[40px] leading-[1.02] font-extrabold tracking-[-0.025em]">{now.getDate()} {MONTHS[now.getMonth()]}</h1>
@@ -137,6 +140,7 @@ export function Home() {
         ].map((c, i) => <BlurFade key={i} delay={0.05 + i * 0.04} duration={0.3} blur="4px" className="grid">{c}</BlurFade>)}
       </div>
 
+      </div>
       <Sheet open={detail === 'weeks'} onClose={() => setDetail(null)} title="Semaines tenues"><WeeksCard /></Sheet>
       <Sheet open={detail === 'volume'} onClose={() => setDetail(null)} title="Volume"><VolumeChart /></Sheet>
       <Sheet open={detail === 'sessions'} onClose={() => setDetail(null)} title="Séances">

@@ -34,7 +34,10 @@ Chaque fichier copié garde en tête sa source et sa licence.
 
 | Élément | Utilisé pour | Licence | Source |
 |---|---|---|---|
-| Fluid Functionalism (© 2026 Micka Touillaud) | Tabs (barre du bas, choix de séance), Checkbox, Switch, Slider, Accordion, Dialog, et leurs utilitaires (`src/lib`, `src/hooks`) | MIT | https://github.com/mickadesign/fluid-functionalism |
+| Fluid Functionalism (© 2026 Micka Touillaud) | Tabs (barre d'onglets, choix de séance), Switch, Slider, Accordion, Dialog, et leurs utilitaires (`src/lib`, `src/hooks`) | MIT | https://github.com/mickadesign/fluid-functionalism |
+| React Bits (© 2026 David Haz) : Depth Carousel | Échauffement en carrousel de profondeur (`src/components/reactbits/DepthCarousel.tsx`, adapté) | MIT + Commons Clause : usage dans l'app autorisé, interdiction de vendre ou redistribuer le composant lui-même | https://reactbits.dev/components/depth-carousel |
+| React Bits (© 2026 David Haz) : Gradient Waves | Fond animé de l'accueil et du récap (`src/components/reactbits/GradientWaves.tsx`, adapté) | MIT + Commons Clause : même condition | https://reactbits.dev/backgrounds/gradient-waves |
+| GSAP 3.13 (GreenSock) | Animation du carrousel (dépendance de Depth Carousel) | Licence standard gratuite (« no charge ») | https://gsap.com/standard-license |
 | Magic UI (© Magic UI) | Number Ticker, Blur Fade, Animated Circular Progress Bar, Shine Border | MIT | https://github.com/magicuidesign/magicui |
 | shadcn/ui | Configuration et CLI d'installation (`components.json`, `cn`) | MIT | https://github.com/shadcn-ui/ui |
 | Radix UI | Primitives accessibles (dialog, tabs, checkbox, switch, slider, accordion) | MIT | https://github.com/radix-ui/primitives |
@@ -47,4 +50,6 @@ Chaque fichier copié garde en tête sa source et sa licence.
 | Archivo (police) | Typographie | SIL OFL 1.1 | https://fonts.google.com/specimen/Archivo |
 
 Composants maison (bouton à ressort, compteur à chiffres qui défilent, liste d'échauffement, bouton « maintenir pour confirmer », toasts) : écrits pour l'app avec Motion.
-Non utilisés : Aceternity UI (licence propriétaire incompatible avec un dépôt public) et RareUI (MIT + Commons Clause).
+Non utilisés : Aceternity UI (licence propriétaire incompatible avec un dépôt public) et RareUI (MIT + Commons Clause, remplacé par des composants maison).
+
+Les composants React Bits restent sous leur licence MIT + Commons Clause : ils sont utilisés ici comme partie de l'application, jamais redistribués seuls ; leur en-tête de licence est conservé.

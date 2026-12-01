@@ -15,7 +15,7 @@ export type Item = any;
 export type Session = any;
 export type State = {
   v: number;
-  settings: { kbWeight: number; days: number[]; weekOverride: number | null; sound: boolean };
+  settings: { kbWeight: number; days: number[]; weekOverride: number | null; sound: boolean; animatedBg?: boolean };
   tracks: Record<string, TrackState>;
   sessions: any[]; tests: any[]; draft: Session | null;
   proposals: { track: string; reason: string }[];
@@ -27,7 +27,7 @@ export type Change = { kind: 'up' | 'cap' | 'ok' | 'hold'; name: string; text: s
 export function defaultState(): State {
   return {
     v: DATA_VERSION,
-    settings: { kbWeight: P.defaults.kbWeight, days: [...P.defaults.days], weekOverride: null, sound: true },
+    settings: { kbWeight: P.defaults.kbWeight, days: [...P.defaults.days], weekOverride: null, sound: true, animatedBg: true },
     tracks: {}, sessions: [], tests: [], draft: null, proposals: [], unlocked: {}, dismissed: {},
   };
 }

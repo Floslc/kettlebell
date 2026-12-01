@@ -18,13 +18,14 @@ import { commit, currentSession, getS, setUI, started, toast, useApp } from '@/s
 import { startRest, startTimer, stopTimer, setWorkSet } from '@/timer';
 import { keepAwake, signal } from '@/feedback';
 import { Tabs, TabsItem } from '@/components/ui/tabs';
-import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { SliderComfortable } from '@/components/ui/slider';
 import { NumberTicker } from '@/components/ui/number-ticker';
 import { BlurFade } from '@/components/ui/blur-fade';
 import { BigButton, HoldButton, ProgressBar, RollingNumber, SPRING, Thumb, Toggle } from '@/components/app/kit';
+import DepthCarousel from '@/components/reactbits/DepthCarousel';
+import { Ambient } from '@/components/app/Ambient';
 
 const nextLabel = () => unitLabel(focusUnit(getS().draft));
 const openSheet = (ex: string) => setUI({ sheet: ex });
@@ -104,29 +105,64 @@ function Elapsed({ since }: { since: number }) {
   return <span className="num text-[15px] font-bold text-muted-foreground">{clock((Date.now() - since) / 1000)}</span>;
 }
 
-function WarmupCard({ items, onDone }: { items: any[]; onDone: () => void }) {
+// Dosage chronométré (« 2 x 20 s », « 30 s », « 2 min ») : le bouton lance un décompte.
+export function parseTimed(label: string) {
+  const m = String(label || '').trim().match(/^(?:(\d+)\s*x\s*)?(\d+)\s*(s|min)$/i);
+  if (!m) return null;
+  return { sets: +(m[1] || 1), secs: +m[2] * (m[3].toLowerCase() === 'min' ? 60 : 1), text: `${m[2]} ${m[3]}` };
+}
+
+function WarmCard({ it, active }: { it: any; active: boolean }) {
+  const f = fiche(it.ex), imgs = f?.images || [];
+  const reduce = useReducedMotion();
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (!active || reduce || imgs.length < 2) { setK(0); return; }
+    const iv = setInterval(() => setK(x => (x + 1) % imgs.length), 1400);
+    return () => clearInterval(iv);
+  }, [active, reduce, imgs.length]);
+  return (
+    <div className="flex h-full flex-col">
+      <div className="relative aspect-square w-full shrink-0 bg-[#dcecf6]">
+        {imgs.map((src, j) => <img key={src} src={src} alt="" draggable={false} className="absolute inset-0 size-full object-cover transition-opacity duration-300" style={{ opacity: j === k ? 1 : 0 }} />)}
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-4">
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-[24px] leading-[1.1] font-extrabold tracking-[-0.02em]">{it.name}</h2>
+          {it.done && <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-ink" aria-label="Fait"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+        </div>
+        <p className="num text-[18px] font-bold text-accent">{it.label}</p>
+        {f?.cues?.[0] && <p className="mt-auto text-[16px] font-semibold text-muted-foreground">{f.cues[0]}</p>}
+      </div>
+    </div>
+  );
+}
+
+// Échauffement en carrousel de profondeur (React Bits) : une carte par mouvement.
+function WarmupCarousel({ items, onDone }: { items: any[]; onDone: () => void }) {
+  const [idx, setIdx] = useState(() => Math.max(0, items.findIndex(it => !it.done)));
+  const it = items[idx];
+  const timed = parseTimed(it.label);
+  const advance = () => { if (idx < items.length - 1) setIdx(idx + 1); else onDone(); };
+  const done = () => { commit(() => { it.done = true; }); advance(); };
+  const launch = () => {
+    if (!timed) return;
+    startTimer(Array.from({ length: timed.sets }, (_, k) => ({ label: `${it.name}${timed.sets > 1 ? ` · ${k + 1}/${timed.sets}` : ''}`, secs: timed.secs, kind: 'work' as const })), { onDone: done });
+    setWorkSet(done);
+  };
   return (
     <div className="flex flex-1 flex-col">
-      <h1 className="text-[30px] leading-[1.08] font-extrabold tracking-[-0.02em]">Échauffement</h1>
-      <ul className="mt-3">
-        {items.map(it => (
-          <li key={it.key}>
-            <div role="button" tabIndex={-1} onClick={() => commit(() => { it.done = !it.done; })}
-              className="grid min-h-16 cursor-pointer grid-cols-[1fr_auto_40px] items-center gap-3 border-b border-border">
-              <span className="relative w-fit text-[19px] font-bold">
-                <span className={it.done ? 'text-muted-foreground' : ''}>{it.name}</span>
-                <motion.span aria-hidden="true" className="absolute top-1/2 left-0 h-[2px] w-full origin-left bg-muted-foreground" initial={false} animate={{ scaleX: it.done ? 1 : 0 }} transition={SPRING} />
-              </span>
-              <span className="text-[15px] font-semibold text-muted-foreground">{it.label}</span>
-              <span onClick={e => e.stopPropagation()} className="grid place-items-center">
-                <Checkbox checked={!!it.done} onCheckedChange={v => commit(() => { it.done = v; })} aria-label={it.name}
-                  className="size-8 rounded-[10px] [&_svg]:size-5 data-[state=checked]:border-accent data-[state=checked]:bg-accent [&[data-state=checked]_svg]:text-ink" />
-              </span>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <BottomAction><BigButton tone="pri" size="hero" onClick={onDone}>Échauffement fait</BigButton></BottomAction>
+      <div className="flex items-baseline justify-between gap-3">
+        <h1 className="text-[30px] leading-[1.08] font-extrabold tracking-[-0.02em]">Échauffement</h1>
+        <span className="num text-[18px] font-bold text-muted-foreground" aria-live="polite">{idx + 1}/{items.length}</span>
+      </div>
+      <div className="relative -mx-4 mt-1 h-[min(60dvh,470px)] min-h-[400px] overflow-x-clip">
+        <DepthCarousel count={items.length} index={idx} onIndexChange={setIdx} label="Mouvements d’échauffement"
+          renderCard={(i, active) => <WarmCard it={items[i]} active={active} />}
+          cardWidth={290} cardHeight={420} radius={28} depth={140} spread={38} visibleCards={3} falloff={0.26} blur={0} duration={380} />
+      </div>
+      <button className="mx-auto min-h-11 px-3 text-[15px] font-bold text-muted-foreground underline underline-offset-4" onClick={onDone}>Passer l’échauffement</button>
+      <BottomAction><BigButton tone="pri" size="hero" onClick={timed ? launch : done}>{timed ? `Lancer ${timed.text}` : 'Fait'}</BigButton></BottomAction>
     </div>
   );
 }
@@ -185,7 +221,21 @@ function UnitCard({ u, past, onValidate, onBackToCurrent }: { u: Unit; past: boo
   if (it.kind === 'test') {
     return <div className="flex flex-1 flex-col">{head('Test chronométré')}<div className="flex-1" />{action('Lancer le test')}</div>;
   }
-  if (it.kind === 'simple') return <div className="flex flex-1 flex-col">{head(it.label)}<div className="flex-1" />{action('Fait')}</div>;
+  if (it.kind === 'simple') {
+    const timed = parseTimed(it.label);
+    return (
+      <div className="flex flex-1 flex-col">
+        {head(it.label)}
+        {img && <img src={img} alt="" className="mx-auto mt-6 aspect-square w-full max-w-[340px] rounded-[28px] bg-s1 object-cover" />}
+        <div className="flex-1" />
+        {past ? action('Fait') : (
+          <BottomAction>
+            <BigButton tone="pri" size="hero" onClick={timed ? () => { const finish = () => onValidate(); startTimer(Array.from({ length: timed.sets }, (_, k) => ({ label: `${it.name}${timed.sets > 1 ? ` · ${k + 1}/${timed.sets}` : ''}`, secs: timed.secs, kind: 'work' as const })), { onDone: finish }); setWorkSet(finish); } : onValidate}>{timed ? `Lancer ${timed.text}` : 'Fait'}</BigButton>
+          </BottomAction>
+        )}
+      </div>
+    );
+  }
   if (it.kind === 'emom') {
     return <div className="flex flex-1 flex-col">{head(`EMOM ${rx.minutes} min`)}{big(<div className="text-center">{num(rx.reps)}</div>, 'reps au début de chaque minute')}{action('Lancer l’EMOM')}</div>;
   }
@@ -290,7 +340,7 @@ function Focus() {
             }}
             initial="enter" animate="center" exit="exit"
             transition={{ x: SPRING, opacity: { duration: 0.16 } }}
-            drag={reduce ? false : 'x'}
+            drag={reduce || u.warmup ? false : 'x'}
             dragConstraints={{ left: 0, right: 0 }}
             dragElastic={0.25}
             onDragEnd={(_, info) => {
@@ -299,7 +349,7 @@ function Focus() {
             }}
           >
             {u.warmup
-              ? <WarmupCard items={u.items!} onDone={() => commit(() => { u.items!.forEach((it: any) => { it.done = true; }); d.warmupDone = true; })} />
+              ? <WarmupCarousel items={u.items!} onDone={() => commit(() => { d.warmupDone = true; })} />
               : <UnitCard u={u} past={past} onValidate={validate} onBackToCurrent={() => setUI({ back: 0 })} />}
           </motion.div>
         </AnimatePresence>
@@ -411,7 +461,9 @@ function Recap() {
   const tag = { up: 'Monte', cap: 'Plafond', ok: 'Réussi', hold: 'Maintenu' };
   const stats: [number, string, string?][] = [[min, `minute${min > 1 ? 's' : ''}`], [sets.done, 'cochées', `/${sets.total}`], [Math.round(record.volume), 'soulevés', ' kg'], [record.getups.G, 'get-ups / côté']];
   return (
-    <div className="pb-6">
+    <div className="relative pb-6">
+      <Ambient height={380} />
+      <div className="relative z-10">
       <header className="mb-4">
         <p className="text-[13px] font-bold tracking-[0.08em] text-muted-foreground uppercase">Séance enregistrée</p>
         <h1 className="mt-1.5 text-[42px] leading-[1.02] font-extrabold tracking-[-0.025em]">{record.letter === 'R' ? 'Récup' : `Séance ${record.letter}`}</h1>
@@ -441,6 +493,7 @@ function Recap() {
           ))}</section>
         : <p className="mt-4 text-muted-foreground">Séance sans progression : récupération ou exercices fixes.</p>}
       <div className="mt-6"><BigButton tone="pri" size="xl" onClick={() => { setUI({ summary: null, session: false, tab: 'home' }); window.scrollTo(0, 0); }}>Terminé</BigButton></div>
+      </div>
     </div>
   );
 }
