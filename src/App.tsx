@@ -1,7 +1,7 @@
 // Coquille de l'app : écran courant avec transition, barre du bas (Tabs Fluid Functionalism), panneaux.
 import { useRef } from 'react';
 import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react';
-import { CalendarDays, Dumbbell, Library as LibraryIcon, Settings2, Timer } from 'lucide-react';
+import { House, Library as LibraryIcon, Settings2, Timer } from 'lucide-react';
 import { setUI, started, useApp, type Tab } from '@/store';
 import { stopTimer } from '@/timer';
 import { Tabs, TabsItem } from '@/components/ui/tabs';
@@ -9,24 +9,24 @@ import { Toasts } from '@/components/app/kit';
 import { TimerOverlay } from '@/components/app/TimerOverlay';
 import { ExerciseSheet } from '@/components/app/ExerciseSheet';
 import { TestRunner } from '@/components/app/TestRunner';
-import { Today } from '@/screens/Today';
+import { Home } from '@/screens/Home';
+import { Session } from '@/screens/Session';
 import { Library } from '@/screens/Library';
-import { History } from '@/screens/History';
 import { Tests } from '@/screens/Tests';
 import { Settings } from '@/screens/Settings';
 
-const TABS: { id: Tab; label: string; icon: typeof Dumbbell }[] = [
-  { id: 'today', label: "Aujourd'hui", icon: Dumbbell },
+const TABS: { id: Tab; label: string; icon: typeof House }[] = [
+  { id: 'home', label: 'Accueil', icon: House },
   { id: 'library', label: 'Exercices', icon: LibraryIcon },
-  { id: 'history', label: 'Historique', icon: CalendarDays },
   { id: 'tests', label: 'Tests', icon: Timer },
   { id: 'settings', label: 'Réglages', icon: Settings2 },
 ];
-const SCREENS: Record<Tab, () => React.ReactNode> = { today: Today, library: Library, history: History, tests: Tests, settings: Settings };
+const SCREENS: Record<Tab, () => React.ReactNode> = { home: Home, library: Library, tests: Tests, settings: Settings };
 
 export default function App() {
   const { ui } = useApp();
-  const focus = ui.tab === 'today' && !ui.summary && started();
+  // Mode séance plein écran : lancé depuis l'accueil, sans barre d'onglets.
+  const focus = !!ui.summary || (ui.session && started());
   const idx = TABS.findIndex(t => t.id === ui.tab);
   const prev = useRef(idx);
   const dir = idx >= prev.current ? 1 : -1;
@@ -37,17 +37,17 @@ export default function App() {
       <LayoutGroup>
         <main className={`mx-auto max-w-[640px] px-4 safe-top ${focus ? 'pb-[calc(env(safe-area-inset-bottom)+136px)]' : 'pb-[calc(env(safe-area-inset-bottom)+96px)]'}`}>
           <AnimatePresence mode="popLayout" initial={false} custom={dir}>
-            <motion.div key={ui.tab} custom={dir}
+            <motion.div key={focus ? 'session' : ui.tab} custom={focus ? 1 : dir}
               variants={{ enter: (d: number) => ({ opacity: 0, x: 18 * d }), center: { opacity: 1, x: 0 }, exit: (d: number) => ({ opacity: 0, x: -18 * d }) }}
               initial="enter" animate="center" exit="exit" transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}>
-              <Screen />
+              {focus ? <Session /> : <Screen />}
             </motion.div>
           </AnimatePresence>
         </main>
         {!focus && (
           <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md" aria-label="Navigation">
             <Tabs selectedIndex={idx} onSelect={i => { setUI({ tab: TABS[i].id, summary: ui.tab === TABS[i].id ? ui.summary : null }); window.scrollTo(0, 0); }}
-              className="mx-auto grid h-[68px] max-w-[640px] grid-cols-5 px-1.5 py-1.5">
+              className="mx-auto grid h-[68px] max-w-[640px] grid-cols-4 px-1.5 py-1.5">
               {TABS.map((t, i) => <TabsItem key={t.id} index={i} label={t.label} icon={t.icon} className="h-14 flex-col justify-center gap-1 rounded-xl px-0 [&_span]:text-[11px] [&_span]:leading-none" />)}
             </Tabs>
           </nav>

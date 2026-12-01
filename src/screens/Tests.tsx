@@ -1,9 +1,11 @@
 // Tests chronométrés : objectif S&S en tête, puis chaque test avec son meilleur résultat.
 import { P } from '@/data';
 import { bestOf } from '@/engine/engine';
+import { clock, shortDate } from '@/engine/util';
+import { LineChart } from '@/components/app/HistoryParts';
 import { setUI, useApp } from '@/store';
 import { BlurFade } from '@/components/ui/blur-fade';
-import { BigButton } from '@/components/app/kit';
+import { BigButton, SectionTitle } from '@/components/app/kit';
 
 export function Tests() {
   const { S } = useApp();
@@ -33,6 +35,18 @@ export function Tests() {
           </div>
         </BlurFade>
       ))}
+      <SectionTitle>Évolution</SectionTitle>
+      {Object.entries(P.tests).some(([id]) => S.tests.some(r => r.testId === id)) ? Object.entries(P.tests).map(([id, t]) => {
+        const recs = S.tests.filter(r => r.testId === id);
+        if (!recs.length) return null;
+        const labels = recs.map(r => shortDate(r.date));
+        if (t.kind === 'chrono') return t.parts!.map((p, i) => (
+          <div key={id + i} className="mb-5"><h3 className="text-[16px] font-bold">{t.name}{t.parts!.length > 1 ? ` · ${p.label}` : ''}</h3>
+            <LineChart labels={labels} series={[{ vals: recs.map(r => r.parts[i] ?? null), color: 'var(--accent)' }]} target={p.target} fmt={clock} /></div>
+        ));
+        return <div key={id} className="mb-5"><h3 className="text-[16px] font-bold">{t.name} <span className="text-[13px] font-medium text-muted-foreground">jaune : gauche · blanc : droit</span></h3>
+          <LineChart labels={labels} series={[{ vals: recs.map(r => r.reps.G), color: 'var(--accent)' }, { vals: recs.map(r => r.reps.D), color: 'var(--foreground)' }]} /></div>;
+      }) : <p className="text-[14px] text-muted-foreground">Aucun test enregistré pour l’instant : tes temps s’afficheront ici.</p>}
     </div>
   );
 }

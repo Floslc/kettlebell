@@ -11,9 +11,9 @@ import confetti from 'canvas-confetti';
 import { P, fiche } from '@/data';
 import {
   allItems, estimateMin, focusUnit, itemDose, itemTouched, liveProgress, nextLetter, rxLabel, saveSession, sessionProgress,
-  TS, trackName, unitDone, unitLabel, unitSeq, weekCounts, buySignals, nextWeight, mainSessions, type Unit,
+  TS, trackName, unitDone, unitLabel, unitSeq, weekCounts, buySignals, nextWeight, type Unit,
 } from '@/engine/engine';
-import { addDays, clock, FEEL, iso, longDate, weekStart } from '@/engine/util';
+import { clock, FEEL, iso, longDate, weekStart } from '@/engine/util';
 import { commit, currentSession, getS, setUI, started, toast, useApp } from '@/store';
 import { startRest, startTimer, stopTimer, setWorkSet } from '@/timer';
 import { keepAwake, signal } from '@/feedback';
@@ -30,7 +30,7 @@ const nextLabel = () => unitLabel(focusUnit(getS().draft));
 const openSheet = (ex: string) => setUI({ sheet: ex });
 
 /* ---------- Encadrés : propositions et palier suivant ---------- */
-function Notices() {
+export function Notices() {
   const { S } = useApp();
   const w = S.settings.kbWeight;
   const buys = buySignals(S).filter(b => !S.dismissed[`${b.id}@${w}`]);
@@ -60,8 +60,8 @@ function Notices() {
   );
 }
 
-/* ---------- Avant la séance ---------- */
-function Pre() {
+/* ---------- Choix de la séance et plan (panneau ouvert depuis l'accueil) ---------- */
+export function SessionPlan() {
   const { S, ui } = useApp();
   const sess = currentSession();
   const letters = [...P.rotation, 'R'];
@@ -70,41 +70,24 @@ function Pre() {
   const rows: [string, string][] = [];
   if (warm?.items.length) rows.push(['Échauffement', `${warm.items.length} mouvements`]);
   for (const b of sess.blocks) if (b.id !== 'warmup') for (const it of b.items) rows.push([it.name, itemDose(it)]);
-  const last = mainSessions(S).slice(-1)[0];
-  const yesterday = last && last.date === addDays(iso(), -1) && sess.letter !== 'R';
-  const start = () => {
-    commit(S => { S.draft = sess; Object.assign(S.draft, { startedAt: Date.now(), skipped: [], warmupDone: false, ended: false }); });
-    setUI({ quit: false, form: null, back: 0 });
-    void keepAwake(true);
-    window.scrollTo(0, 0);
-  };
   return (
-    <div className="pb-6">
-      <header className="mb-5">
-        <p className="text-[13px] font-bold tracking-[0.08em] text-muted-foreground uppercase">Aujourd'hui · {longDate(iso())}</p>
-        <h1 className="mt-1.5 text-[42px] leading-[1.02] font-extrabold tracking-[-0.025em]">{sess.title}</h1>
-        <p className="mt-1.5 text-[16px] text-muted-foreground">Environ {estimateMin(sess)} min · semaine {sess.week}</p>
-      </header>
-      <Notices />
-      <Tabs selectedIndex={Math.max(0, letters.indexOf(sess.letter))} onSelect={i => setUI({ letter: letters[i] })} className="mb-4 grid w-full grid-cols-4 rounded-2xl bg-s1 p-1">
+    <div>
+      <Tabs selectedIndex={Math.max(0, letters.indexOf(sess.letter))} onSelect={i => setUI({ letter: letters[i] })} className="mb-3 grid w-full grid-cols-4 rounded-2xl bg-s2 p-1">
         {letters.map((L, i) => (
           <TabsItem key={L} index={i} label={L === 'R' ? 'Récup' : L} aria-label={L === next ? `${L === 'R' ? 'Récup' : L}, prévue` : undefined}
             className="h-12 justify-center rounded-xl [&_span]:text-[18px] [&_span]:font-extrabold" />
         ))}
       </Tabs>
+      <p className="mb-1 text-[15px] text-muted-foreground">{sess.title} · environ {estimateMin(sess)} min · semaine {sess.week}</p>
       <ul key={sess.letter + ui.letter}>
         {rows.map(([name, dose], i) => (
           <BlurFade key={name + i} delay={0.03 * i} duration={0.3} blur="4px" offset={8}>
-            <li className="flex items-baseline justify-between gap-3 border-b border-border py-[15px] text-[18px] font-bold">
+            <li className="flex items-baseline justify-between gap-3 border-b border-border py-[14px] text-[18px] font-bold">
               <span>{name}</span><span className="num shrink-0 text-[16px] font-semibold text-muted-foreground">{dose}</span>
             </li>
           </BlurFade>
         ))}
       </ul>
-      {yesterday && <p className="mt-4 rounded-xl border border-warn/30 bg-warn/8 px-3 py-2.5 text-[15px]">Entraîné hier : si le dos tire, choisis Récup.</p>}
-      <div className="sticky bottom-[calc(env(safe-area-inset-bottom)+84px)] z-10 mt-6">
-        <BigButton tone="pri" size="xl" onClick={start}>Commencer</BigButton>
-      </div>
     </div>
   );
 }
@@ -326,8 +309,9 @@ function Focus() {
           <DialogTitle className="mb-3 text-[20px] font-extrabold">Quitter la séance</DialogTitle>
           <div className="grid gap-2.5">
             <BigButton onClick={() => setUI({ quit: false })}>Reprendre</BigButton>
+            <BigButton onClick={() => { stopTimer(); setUI({ quit: false, session: false, tab: 'home' }); window.scrollTo(0, 0); }}>Pause, retour à l’accueil</BigButton>
             <BigButton onClick={() => { commit(() => { d.ended = true; }); stopTimer(); setUI({ quit: false }); window.scrollTo(0, 0); }}>Terminer maintenant</BigButton>
-            <HoldButton label="Abandonner la séance" onConfirm={() => { commit(S => { S.draft = null; }); stopTimer(); void keepAwake(false); setUI({ quit: false, letter: null, form: null, back: 0 }); toast('Séance abandonnée.'); }} />
+            <HoldButton label="Abandonner la séance" onConfirm={() => { commit(S => { S.draft = null; }); stopTimer(); void keepAwake(false); setUI({ quit: false, letter: null, form: null, back: 0, session: false, tab: 'home' }); toast('Séance abandonnée.'); }} />
           </div>
         </DialogContent>
       </Dialog>
@@ -456,15 +440,15 @@ function Recap() {
             </BlurFade>
           ))}</section>
         : <p className="mt-4 text-muted-foreground">Séance sans progression : récupération ou exercices fixes.</p>}
-      <div className="mt-6"><BigButton tone="pri" size="xl" onClick={() => setUI({ summary: null })}>Terminé</BigButton></div>
+      <div className="mt-6"><BigButton tone="pri" size="xl" onClick={() => { setUI({ summary: null, session: false, tab: 'home' }); window.scrollTo(0, 0); }}>Terminé</BigButton></div>
     </div>
   );
 }
 
-export function Today() {
+export function Session() {
   const { S, ui } = useApp();
   useEffect(() => { if (started()) void keepAwake(true); }, []);
   if (ui.summary) return <Recap />;
-  if (!started()) return <Pre />;
+  if (!started()) return null;
   return focusUnit(S.draft) ? <Focus /> : <End />;
 }

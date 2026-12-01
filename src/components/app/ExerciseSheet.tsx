@@ -5,8 +5,9 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { AnimatePresence, motion, useDragControls, useReducedMotion } from 'motion/react';
 import { X } from 'lucide-react';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
-import { exOf, fiche } from '@/data';
+import { P, exOf, fiche } from '@/data';
 import { setUI, useApp } from '@/store';
+import { getupTotals } from '@/engine/engine';
 import { SOFT } from './kit';
 
 const yt = (q: string) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
@@ -42,7 +43,7 @@ function Frames({ id, images, name }: { id: string; images: string[]; name: stri
 }
 
 export function ExerciseSheet() {
-  const { ui } = useApp();
+  const { S, ui } = useApp();
   const id = ui.sheet;
   const close = () => setUI({ sheet: null });
   const drag = useDragControls();
@@ -75,6 +76,7 @@ export function ExerciseSheet() {
                 <div className="overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+28px)]">
                   {f?.images?.length ? <Frames id={id} images={f.images} name={ex.name} /> : null}
                   {f?.imageNote && <p className="mt-2 text-[14px] font-semibold text-warn">{f.imageNote}</p>}
+
                   {f ? (
                     <>
                       <ul className="mt-4 grid gap-2">
@@ -104,6 +106,21 @@ export function ExerciseSheet() {
                         {f.muscles.main.map(m => <span key={m} className="rounded-[10px] px-2.5 py-1.5 text-[14px] font-semibold text-accent ring-[1.5px] ring-inset ring-accent">{m}</span>)}
                         {f.muscles.also.map(m => <span key={m} className="rounded-[10px] bg-s2 px-2.5 py-1.5 text-[14px] font-semibold text-muted-foreground">{m}</span>)}
                       </div>
+                      {(id === 'getup' || id === 'getup_load') && (() => {
+                    const tot = getupTotals(S), tgt = P.getupCounter.target;
+                    return (
+                      <div className="mt-4 rounded-2xl bg-s2 p-4">
+                        <p className="text-[14px] text-muted-foreground">Get-ups à vide cumulés : {tgt} par côté avant de charger</p>
+                        {(['G', 'D'] as const).map(sd => (
+                          <div key={sd} className="mt-2.5 grid grid-cols-[64px_52px_1fr] items-center gap-2">
+                            <span className="text-[15px]">{sd === 'G' ? 'Gauche' : 'Droit'}</span>
+                            <b className="num text-[24px] font-extrabold">{tot[sd]}</b>
+                            <div className="h-2.5 overflow-hidden rounded-full bg-s3"><motion.i className="block h-full origin-left bg-accent" initial={{ scaleX: 0 }} animate={{ scaleX: Math.min(1, tot[sd] / tgt) }} transition={SOFT} /></div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                       <Accordion type="single" collapsible className="mt-7 border-t border-border">
                         <AccordionItem value="details">
                           <AccordionTrigger className="min-h-14 text-[17px] font-extrabold">Détails</AccordionTrigger>

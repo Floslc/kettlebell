@@ -7,12 +7,14 @@
 import { useSyncExternalStore } from 'react';
 import { loadState, saveState, buildSession, nextLetter, programWeek, type State, type Summary } from '@/engine/engine';
 
-export type Tab = 'today' | 'library' | 'history' | 'tests' | 'settings';
+export type Tab = 'home' | 'library' | 'tests' | 'settings';
 export type UI = {
   tab: Tab;
   letter: string | null;
   summary: Summary | null;
   sheet: string | null;           // id d'exercice de la fiche ouverte
+  session: boolean;               // mode séance plein écran affiché
+  picker: boolean;                // panneau « choisir la séance » ouvert
   test: { id: string; k: string | null } | null;
   quit: boolean;
   back: number;                   // mode focus : nombre d'unités en arrière (glisser)
@@ -21,7 +23,7 @@ export type UI = {
 };
 
 let S: State = loadState();
-let ui: UI = { tab: 'today', letter: null, summary: null, sheet: null, test: null, quit: false, back: 0, form: null, toast: null };
+let ui: UI = { tab: 'home', letter: null, summary: null, sheet: null, session: false, picker: false, test: null, quit: false, back: 0, form: null, toast: null };
 let version = 0;
 const subs = new Set<() => void>();
 const emit = () => { version++; subs.forEach(f => f()); };
@@ -64,3 +66,10 @@ export function currentSession(): any {
   return preview;
 }
 export const started = () => !!(S.draft && S.draft.startedAt);
+
+/* Lance la séance choisie (A, B, C ou Récup) en mode plein écran. */
+export function startSession() {
+  const sess = currentSession();
+  commit(S => { S.draft = sess; Object.assign(S.draft, { startedAt: Date.now(), skipped: [], warmupDone: false, ended: false }); });
+  setUI({ session: true, picker: false, quit: false, form: null, back: 0 });
+}
