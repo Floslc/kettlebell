@@ -54,7 +54,7 @@ export function Settings() {
         <div className="grid grid-cols-7 gap-1.5">
           {DAY_ORDER.map(d => <Toggle key={d} on={st.days.includes(d)} aria-label={DAYS[d]} className="px-0" onClick={() => commit(S => { const a = S.settings.days; S.settings.days = a.includes(d) ? a.filter(x => x !== d) : [...a, d]; })}>{DAY_SHORT[d]}</Toggle>)}
         </div>
-        <p className="mt-2 text-[14px] text-muted-foreground">Indicatif : tu peux t'entraîner n'importe quel jour, les séances s'enchaînent A, B, C.</p>
+        <p className="mt-2 text-[14px] text-muted-foreground">Indicatif : tu peux t'entraîner n'importe quel jour. Les séances s'enchaînent dans un ordre fixe qui équilibre les accents.</p>
       </div>
 
       <div className="my-5"><label htmlFor="wk" className={label}>Semaine du programme</label>

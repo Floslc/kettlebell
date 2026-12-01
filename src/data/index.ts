@@ -17,7 +17,7 @@ export type Slot = {
   weeks?: number[]; skipWeeks?: number[]; requires?: string;
   replaceIf?: { unlock: string; ex: string; track: string };
 };
-export type SessionDef = { focus?: string; title?: string; warmup?: Slot[]; technique: Slot[]; main: Slot[]; cooldown: Slot[] };
+export type SessionDef = { accent?: string; focus?: string; title?: string; warmup?: Slot[]; technique: Slot[]; main: Slot[]; cooldown: Slot[] };
 export type Phase = { id: number; name: string; from: number; to: number | null; warmup: Slot[]; sessions: Record<string, SessionDef> };
 export type TestDef = { name: string; kind: 'chrono' | 'maxreps'; desc: string; parts?: { label: string; target: number; getups?: number }[] };
 export type Program = {

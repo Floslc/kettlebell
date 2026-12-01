@@ -9,6 +9,9 @@
  *   { type:'ladder', ladders, top, rest }                 échelle 1-2-..-top, répétée `ladders` fois
  *   { type:'emom',   minutes, reps, note? }               `reps` au début de chaque minute
  *
+ * Séances : accent = nom court affiché sous le titre (« Semaine 2 · accent hanches & tirage »).
+ *   Les lettres A, B, C ne servent qu'à l'enchaînement interne et ne sont jamais affichées.
+ *
  * Exercices : repSecs (optionnel) = secondes par rep pour estimer la durée de séance (3,5 s par défaut).
  *
  * Emplacements dans une séance (slots) :
@@ -145,25 +148,25 @@ window.PROGRAM = {
     {
       id: 1, name: 'Apprentissage', from: 1, to: 2, warmup: WARMUP_BASE,
       sessions: {
-        A: { focus: 'Charnière de hanche et tirage', technique: [{ ex: 'hikepass', rx: S(3, 5, 45) }], main: [{ track: 'deadlift' }, { track: 'swing' }, { track: 'row' }], cooldown: [GETUP_COOL, { track: 'sideplank' }] },
-        B: { focus: 'Squat et gainage', technique: [{ ex: 'deadlift', rx: S(2, 5, 45, { note: 'descente lente' }) }], main: [{ track: 'deadlift' }, { track: 'goblet' }, { track: 'swing' }, { track: 'deadbug' }], cooldown: [GETUP_COOL] },
-        C: { focus: 'Get-up et porté', technique: [{ ex: 'getup', rx: S(3, 1, 0, { perSide: true, note: 'partiel jusqu’à la main' }) }], main: [{ track: 'deadlift' }, { track: 'swing' }, { track: 'row' }, { track: 'suitcase' }], cooldown: [BREATH] },
+        A: { accent: 'hanches & tirage', focus: 'Charnière de hanche et tirage', technique: [{ ex: 'hikepass', rx: S(3, 5, 45) }], main: [{ track: 'deadlift' }, { track: 'swing' }, { track: 'row' }], cooldown: [GETUP_COOL, { track: 'sideplank' }] },
+        B: { accent: 'squat & gainage', focus: 'Squat et gainage', technique: [{ ex: 'deadlift', rx: S(2, 5, 45, { note: 'descente lente' }) }], main: [{ track: 'deadlift' }, { track: 'goblet' }, { track: 'swing' }, { track: 'deadbug' }], cooldown: [GETUP_COOL] },
+        C: { accent: 'get-up & porté', focus: 'Get-up et porté', technique: [{ ex: 'getup', rx: S(3, 1, 0, { perSide: true, note: 'partiel jusqu’à la main' }) }], main: [{ track: 'deadlift' }, { track: 'swing' }, { track: 'row' }, { track: 'suitcase' }], cooldown: [BREATH] },
       },
     },
     {
       id: 2, name: 'Construction', from: 3, to: 5, warmup: WARMUP_PLUS,
       sessions: {
-        A: { focus: 'Swing et tirage', technique: [GETUP_TECH], main: [{ track: 'swing' }, { track: 'row' }], cooldown: [{ track: 'sideplank' }] },
-        B: { focus: 'Press et squat', technique: [GETUP_TECH], main: [{ track: 'press_G' }, { track: 'press_D' }, { track: 'goblet' }, { ex: 'swing2', rx: S(5, 10, 60) }, { track: 'deadbug' }], cooldown: [BREATH] },
-        C: { focus: 'Corps complet et bras', technique: [GETUP_TECH], main: [{ ex: 'goblet', rx: S(3, 8, 75) }, { ex: 'row', rx: S(3, 10, 60, PS) }, { ex: 'swing2', rx: S(6, 10, 60) }, { track: 'suitcase' }, { track: 'curl' }], cooldown: [BREATH] },
+        A: { accent: 'swing & tirage', focus: 'Swing et tirage', technique: [GETUP_TECH], main: [{ track: 'swing' }, { track: 'row' }], cooldown: [{ track: 'sideplank' }] },
+        B: { accent: 'press & squat', focus: 'Press et squat', technique: [GETUP_TECH], main: [{ track: 'press_G' }, { track: 'press_D' }, { track: 'goblet' }, { ex: 'swing2', rx: S(5, 10, 60) }, { track: 'deadbug' }], cooldown: [BREATH] },
+        C: { accent: 'corps complet & bras', focus: 'Corps complet et bras', technique: [GETUP_TECH], main: [{ ex: 'goblet', rx: S(3, 8, 75) }, { ex: 'row', rx: S(3, 10, 60, PS) }, { ex: 'swing2', rx: S(6, 10, 60) }, { track: 'suitcase' }, { track: 'curl' }], cooldown: [BREATH] },
       },
     },
     {
       id: 3, name: 'Densité', from: 6, to: null, warmup: WARMUP_PLUS,
       sessions: {
-        A: { focus: 'Swing en densité et tirage', technique: [GETUP_TECH], main: [{ track: 'swing', skipWeeks: [8] }, { test: 'swing100', weeks: [8] }, { track: 'swing1', requires: 'swing1' }, { track: 'row' }], cooldown: [{ track: 'sideplank' }] },
-        B: { focus: 'Press et squat', technique: [GETUP_TECH], main: [{ track: 'press_G' }, { track: 'press_D' }, { track: 'goblet' }, { track: 'deadbug' }], cooldown: [BREATH] },
-        C: { focus: 'Volume et bras', technique: [GETUP_TECH], main: [{ ex: 'swing2', rx: S(10, 10, 45) }, { ex: 'goblet', rx: S(4, 10, 75) }, { ex: 'row', rx: S(4, 10, 60, PS) }, { track: 'suitcase' }, { track: 'curl' }], cooldown: [{ test: 'getup10', weeks: [8] }, BREATH] },
+        A: { accent: 'swing en densité & tirage', focus: 'Swing en densité et tirage', technique: [GETUP_TECH], main: [{ track: 'swing', skipWeeks: [8] }, { test: 'swing100', weeks: [8] }, { track: 'swing1', requires: 'swing1' }, { track: 'row' }], cooldown: [{ track: 'sideplank' }] },
+        B: { accent: 'press & squat', focus: 'Press et squat', technique: [GETUP_TECH], main: [{ track: 'press_G' }, { track: 'press_D' }, { track: 'goblet' }, { track: 'deadbug' }], cooldown: [BREATH] },
+        C: { accent: 'volume & bras', focus: 'Volume et bras', technique: [GETUP_TECH], main: [{ ex: 'swing2', rx: S(10, 10, 45) }, { ex: 'goblet', rx: S(4, 10, 75) }, { ex: 'row', rx: S(4, 10, 60, PS) }, { track: 'suitcase' }, { track: 'curl' }], cooldown: [{ test: 'getup10', weeks: [8] }, BREATH] },
       },
     },
   ],
@@ -171,6 +174,7 @@ window.PROGRAM = {
   // Séance libre pour les jours enchaînés : aucune progression, ménage le dos.
   recovery: {
     title: 'Récup active',
+    accent: 'récup active',
     focus: 'Mobilité, gainage, get-ups à vide. Aucune progression.',
     warmup: WARMUP_BASE,
     technique: [{ ex: 'getup', rx: S(5, 1, 0, { perSide: true, note: 'à vide, alterner G / D' }) }],

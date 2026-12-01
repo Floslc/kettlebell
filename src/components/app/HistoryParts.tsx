@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { motion } from 'motion/react';
 import { P } from '@/data';
 import { allItems, doneText, rxLabel } from '@/engine/engine';
-import { fmtNum, longDate } from '@/engine/util';
+import { fmtNum, parseIso } from '@/engine/util';
+import { sessionLine, sessionNameLong } from '@/engine/naming';
 import { commit } from '@/store';
 import { AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 
@@ -42,8 +43,8 @@ export function SessionCard({ r }: { r: any }) {
     <AccordionItem value={r.id}>
       <AccordionTrigger className="min-h-16 py-2">
         <span className="flex items-center gap-3.5 text-left">
-          <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-s2 text-[20px] font-extrabold">{r.letter}</span>
-          <span><span className="block text-[16px] font-bold text-foreground">{longDate(r.date)}</span><small className="text-[14px] text-muted-foreground">{Math.round(r.durationSec / 60)} min · ressenti {r.feel}/5 · {fmtNum(r.volume)} kg</small></span>
+          <span className="num grid size-11 shrink-0 place-items-center rounded-xl bg-s2 text-[20px] font-extrabold" aria-hidden="true">{parseIso(r.date).getDate()}</span>
+          <span><span className="block text-[16px] font-bold text-foreground">{sessionNameLong(r.date)}</span><small className="text-[14px] text-muted-foreground">{sessionLine(r)} · {Math.round(r.durationSec / 60)} min · {fmtNum(r.volume)} kg</small></span>
         </span>
       </AccordionTrigger>
       <AccordionContent>

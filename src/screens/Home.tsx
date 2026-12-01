@@ -11,6 +11,7 @@ import { Moon, Play } from 'lucide-react';
 import { P } from '@/data';
 import { TS, estimateMin, mainSessions, phaseFor, programWeek, rxLabel, trackName, weekCounts, weekStreak } from '@/engine/engine';
 import { DAYS, MONTHS, addDays, clock, fmtNum, iso, weekStart } from '@/engine/util';
+import { sessionDate, sessionLine, sessionName } from '@/engine/naming';
 import { currentSession, setUI, startSession, started, useApp } from '@/store';
 import { keepAwake } from '@/feedback';
 import { Accordion } from '@/components/ui/accordion';
@@ -23,7 +24,6 @@ import { Ambient } from '@/components/app/Ambient';
 import { Notices, SessionPlan } from './Session';
 
 type Detail = null | 'weeks' | 'volume' | 'sessions' | 'program';
-const letterName = (L: string) => (L === 'R' ? 'la récup' : `la séance ${L}`);
 const last8 = () => Array.from({ length: 8 }, (_, i) => addDays(weekStart(iso()), -7 * (7 - i)));
 
 /* ---------- Carte principale : la prochaine séance ---------- */
@@ -43,14 +43,17 @@ function NextSessionCard({ onPick }: { onPick: () => void }) {
           <span className="grid size-11 place-items-center rounded-full bg-accent/15"><KettlebellIcon size={24} /></span>
           <span className="text-[15px] font-bold">{run ? 'En cours' : 'Prochaine séance'}</span>
         </span>
-        <motion.button onClick={go} whileTap={{ scale: 0.9 }} transition={SPRING} aria-label={run ? 'Reprendre la séance' : `Démarrer ${letterName(sess.letter)}`}
+        <motion.button onClick={go} whileTap={{ scale: 0.9 }} transition={SPRING} aria-label={run ? `Reprendre la ${sessionName(sessionDate(sess)).toLowerCase()}` : `Démarrer la ${sessionName(iso()).toLowerCase()}`}
           className="grid size-16 shrink-0 place-items-center rounded-full bg-accent text-ink shadow-[0_6px_18px_rgb(0_0_0/0.45)]">
           <Play size={28} fill="currentColor" strokeWidth={0} className="translate-x-[2px]" />
         </motion.button>
       </div>
-      <h2 className="mt-auto pt-4 text-[34px] leading-none font-extrabold tracking-[-0.025em]">{sess.letter === 'R' ? 'Récup active' : `Séance ${sess.letter}`}</h2>
+      <h2 className="mt-auto pt-4 text-[34px] leading-none font-extrabold tracking-[-0.025em]">{sessionName(sessionDate(sess))}</h2>
       <p className="num mt-1.5 text-[16px] font-semibold text-muted-foreground">
-        {run ? `${clock((Date.now() - S.draft.startedAt) / 1000)} écoulées · ${nEx} exercices` : `${estimateMin(sess)} min · ${nEx} exercices · semaine ${sess.week}`}
+        {sessionLine(sess)}
+      </p>
+      <p className="num mt-0.5 text-[14px] text-muted-foreground">
+        {run ? `En cours · ${clock((Date.now() - S.draft.startedAt) / 1000)} · ${nEx} exercices` : `Environ ${estimateMin(sess)} min · ${nEx} exercices`}
       </p>
       {(restDay || !run) && (
         <div className="mt-2 flex min-h-11 items-center justify-between gap-3 text-[14px] text-muted-foreground">
@@ -172,7 +175,7 @@ export function Home() {
         <p className="mt-3 text-[13px] text-muted-foreground">Les niveaux se règlent à la main dans Réglages.</p>
       </Sheet>
       <Sheet open={ui.picker} onClose={() => setUI({ picker: false })} title="Choisir la séance"
-        footer={<BigButton tone="pri" size="xl" onClick={() => { startSession(); void keepAwake(true); }}>Démarrer {letterName(currentSession().letter)}</BigButton>}>
+        footer={<BigButton tone="pri" size="xl" onClick={() => { startSession(); void keepAwake(true); }}>Démarrer la séance</BigButton>}>
         <SessionPlan />
       </Sheet>
     </div>

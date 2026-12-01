@@ -13,11 +13,11 @@ import {
   allItems, estimateMin, focusUnit, itemDose, itemTouched, liveProgress, nextLetter, rxLabel, saveSession, sessionProgress,
   TS, trackName, unitDone, unitLabel, unitSeq, weekCounts, buySignals, nextWeight, type Unit,
 } from '@/engine/engine';
-import { clock, FEEL, iso, longDate, weekStart } from '@/engine/util';
+import { clock, FEEL, iso, weekStart } from '@/engine/util';
+import { accentOf, sessionLine, sessionName } from '@/engine/naming';
 import { commit, currentSession, getS, setUI, started, toast, useApp } from '@/store';
 import { startRest, startTimer, stopTimer, setWorkSet } from '@/timer';
 import { keepAwake, signal } from '@/feedback';
-import { Tabs, TabsItem } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { SliderComfortable } from '@/components/ui/slider';
@@ -73,13 +73,19 @@ export function SessionPlan() {
   for (const b of sess.blocks) if (b.id !== 'warmup') for (const it of b.items) rows.push([it.name, itemDose(it)]);
   return (
     <div>
-      <Tabs selectedIndex={Math.max(0, letters.indexOf(sess.letter))} onSelect={i => setUI({ letter: letters[i] })} className="mb-3 grid w-full grid-cols-4 rounded-2xl bg-s2 p-1">
-        {letters.map((L, i) => (
-          <TabsItem key={L} index={i} label={L === 'R' ? 'Récup' : L} aria-label={L === next ? `${L === 'R' ? 'Récup' : L}, prévue` : undefined}
-            className="h-12 justify-center rounded-xl [&_span]:text-[18px] [&_span]:font-extrabold" />
-        ))}
-      </Tabs>
-      <p className="mb-1 text-[15px] text-muted-foreground">{sess.title} · environ {estimateMin(sess)} min · semaine {sess.week}</p>
+      <div className="mb-3 grid gap-2" role="radiogroup" aria-label="Accent de la séance">
+        {letters.map(L => {
+          const on = L === sess.letter;
+          return (
+            <motion.button key={L} role="radio" aria-checked={on} whileTap={{ scale: 0.97 }} transition={SPRING} onClick={() => setUI({ letter: L })}
+              className={`flex min-h-14 items-center justify-between gap-3 rounded-2xl px-4 text-left text-[17px] font-bold ring-2 ring-inset ${on ? 'bg-accent text-ink ring-accent' : 'bg-s2 ring-transparent'}`}>
+              <span className="first-letter:uppercase">{accentOf(L, sess.phase)}</span>
+              {L === next && <span className={`text-[13px] font-semibold ${on ? 'text-ink/70' : 'text-muted-foreground'}`}>prévue</span>}
+            </motion.button>
+          );
+        })}
+      </div>
+      <p className="mb-1 text-[15px] text-muted-foreground">Environ {estimateMin(sess)} min · semaine {sess.week}</p>
       <ul key={sess.letter + ui.letter}>
         {rows.map(([name, dose], i) => (
           <BlurFade key={name + i} delay={0.03 * i} duration={0.3} blur="4px" offset={8}>
@@ -466,8 +472,8 @@ function Recap() {
       <div className="relative z-10">
       <header className="mb-4">
         <p className="text-[13px] font-bold tracking-[0.08em] text-muted-foreground uppercase">Séance enregistrée</p>
-        <h1 className="mt-1.5 text-[42px] leading-[1.02] font-extrabold tracking-[-0.025em]">{record.letter === 'R' ? 'Récup' : `Séance ${record.letter}`}</h1>
-        <p className="mt-1.5 text-[16px] text-muted-foreground">{longDate(record.date)}{ups ? ` · ${ups} progression${ups > 1 ? 's' : ''}` : ''}{weekDone ? ' · semaine tenue' : ''}</p>
+        <h1 className="mt-1.5 text-[42px] leading-[1.02] font-extrabold tracking-[-0.025em]">{sessionName(record.date)}</h1>
+        <p className="mt-1.5 text-[16px] text-muted-foreground">{sessionLine(record)}{ups ? ` · ${ups} progression${ups > 1 ? 's' : ''}` : ''}{weekDone ? ' · semaine tenue' : ''}</p>
       </header>
       <div className="grid grid-cols-2 gap-2.5">
         {stats.map(([v, l, suf], i) => (

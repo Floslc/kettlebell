@@ -58,7 +58,7 @@ function DayCell({ k, n, byDate, sel, onPick }: { k: string; n: number; byDate: 
   return (
     <button onClick={() => onPick(k)} aria-pressed={sel === k} aria-label={`${longDate(k)}${ss.length ? `, ${ss.length} séance${ss.length > 1 ? 's' : ''}` : ''}`}
       className={`num flex aspect-square flex-col items-center justify-center rounded-[10px] text-[15px] font-semibold leading-tight ${has ? 'bg-accent text-ink' : ss.length ? 'bg-s1 ring-2 ring-inset ring-accent' : 'bg-s1'} ${k === iso() ? 'outline-2 outline-offset-1 outline-foreground' : ''} ${sel === k ? 'outline-2 outline-offset-1 outline-warn' : ''}`}>
-      {n}{ss.length > 0 && <small className="text-[11px] font-extrabold">{ss.map(s => s.letter).join('')}</small>}
+      {n}{ss.length > 1 && <span className="mt-0.5 flex gap-0.5" aria-hidden="true">{ss.map((_, i) => <i key={i} className="size-1 rounded-full bg-current" />)}</span>}
     </button>
   );
 }
